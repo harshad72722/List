@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's Do - Todo Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* CSS Styles */
+        :root {
+            /* Dark Mode Variables (Default) */
+            --bg-color: #1a1a1a;
+            --container-bg: #2a2a2a;
+            --text-color: #f1f1f1;
+            --secondary-text: #a0a0a0;
+            --input-bg: #3a3a3a;
+            --input-border: #4a4a4a;
+            --button-bg: #4a4a4a;
+            --button-hover: #5a5a5a;
+            --accent-color: #5d5dff; /* Blue accent */
+            --warning-color: #f7a04a; /* Medium Priority/Warning */
+            --high-color: #e57373; /* High Priority */
+            --success-color: #4CAF50; /* Green for completed */
+            --delete-color: #e57373;
+            --card-bg: #3a3a3a;
+            --card-border: #4a4a4a;
+            --filter-button-bg: #3a3a3a;
+            --filter-button-active-bg: #5d5dff;
+            --filter-button-active-text: #ffffff;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            --bg-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --text-color: #333333;
+            --secondary-text: #666666;
+            --input-bg: #e9eef2;
+            --input-border: #d0d5dc;
+            --button-bg: #e0e0e0;
+            --button-hover: #d0d0d0;
+            --accent-color: #4CAF50; /* Green accent for light mode */
+            --warning-color: #f7a04a;
+            --high-color: #d32f2f;
+            --success-color: #2e7d32;
+            --delete-color: #d32f2f;
+            --card-bg: #ffffff;
+            --card-border: #e0e0e0;
+            --filter-button-bg: #e0e0e0;
+            --filter-button-active-bg: #4CAF50;
+            --filter-button-active-text: #ffffff;
+            --shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Global Reset and Base Styles (Unchanged) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--bg-color);
+            padding: 0 20px;
+        }
+
+        /* --- Top Navigation Bar --- (Unchanged) */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            color: var(--text-color);
+        }
+
+        .navbar-left i {
+            font-size: 1.8rem;
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+
+        .navbar-title h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+            line-height: 1;
+        }
+
+        .navbar-title p {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .icon-button {
+            background: none;
+            border: none;
+            color: var(--secondary-text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: color 0.2s, background-color 0.2s;
+        }
+
+        .icon-button:hover {
+            color: var(--text-color);
+            background-color: var(--input-bg);
+        }
+
+        .icon-button.active {
+            color: var(--accent-color);
+        }
+
+        /* --- Welcome Section --- (Unchanged) */
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-color);
+        }
+
+        .welcome-section p {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            line-height: 1.5;
+        }
+
+        /* --- Add New Todo (Modified) --- */
+        .add-todo-group {
+            background-color: var(--container-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+        }
+
+        .add-todo-container {
+            display: flex;
+            background-color: var(--input-bg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border: 1px solid var(--input-border);
+        }
+
+        .add-todo-container input {
+            flex-grow: 1;
+            background-color: transparent;
+            border: none;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+            color: var(--text-color);
+            outline: none;
+        }
+
+        .add-todo-container button {
+            background-color: var(--accent-color);
+            border: none;
+            color: white;
+            padding: 12px 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .add-todo-container button:hover {
+            background-color: var(--button-hover);
+        }
+        
+        /* --- Priority Selector (New) --- */
+        .priority-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+        }
+
+        .priority-selector label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--secondary-text);
+        }
+
+        .priority-buttons button {
+            background-color: var(--input-bg);
+            color: var(--secondary-text);
+            border: 1px solid var(--input-border);
+            padding: 8px 12px;
+            margin-left: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+        }
+        
+        .priority-buttons button.active {
+            font-weight: 600;
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Priority Colors */
+        .priority-buttons button[data-priority="High"].active {
+            background-color: var(--high-color);
+        }
+        .priority-buttons button[data-priority="Medium"].active {
+            background-color: var(--warning-color);
+        }
+        .priority-buttons button[data-priority="Low"].active {
+            background-color: var(--accent-color);
+        }
+
+        /* --- Stats Cards --- (Unchanged) */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text-color);
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+        }
+
+        .stat-card.total .number { color: var(--text-color); }
+        .stat-card.active .number { color: var(--accent-color); }
+        .stat-card.completed .number { color: var(--success-color); }
+
+
+        /* --- Todo Filter & Search --- (Unchanged) */
+        .filter-search-container {
+            margin-bottom: 30px;
+        }
+
+        .search-input-container {
+            display: flex;
+            align-items: center;
+            background-color: var(--input-bg);
+            border-radius: 12px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input-container i {
+            color: var(--secondary-text);
+            margin-right: 10px;
+        }
+
+        .search-input-container input {
+            flex-grow: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            padding: 5px 0;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-button {
+            background-color: var(--filter-button-bg);
+            color: var(--secondary-text);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .filter-button:hover {
+            background-color: var(--button-hover);
+        }
+
+        .filter-button.active {
+            background-color: var(--filter-button-active-bg);
+            color: var(--filter-button-active-text);
+        }
+        
+        /* --- Todo List --- */
+        .todo-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--accent-color);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .todo-item[data-priority="High"] {
+            border-left-color: var(--high-color);
+        }
+        .todo-item[data-priority="Medium"] {
+            border-left-color: var(--warning-color);
+        }
+        .todo-item[data-priority="Low"] {
+            border-left-color: var(--accent-color);
+        }
+        
+        .todo-item.completed {
+            opacity: 0.7;
+            border-left-color: var(--success-color) !important; /* Override priority color on completion */
+        }
+
+        /* Priority specific colors for text */
+        .todo-item[data-priority="High"] .todo-meta span.priority {
+            color: var(--high-color);
+        }
+        .todo-item[data-priority="Medium"] .todo-meta span.priority {
+            color: var(--warning-color);
+        }
+        .todo-item[data-priority="Low"] .todo-meta span.priority {
+            color: var(--accent-color);
+        }
+        
+        /* Rest of .todo-item styles (Unchanged) */
+        .todo-item.deleting {
+            opacity: 0;
+            transform: translateX(20px);
+            height: 0;
+            margin-bottom: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            border: none;
+            overflow: hidden;
+        }
+
+        .todo-checkbox-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .todo-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--secondary-text);
+            border-radius: 50%;
+            cursor: pointer;
+            outline: none;
+            transition: background-color 0.2s, border-color 0.2s;
+            position: absolute;
+            z-index: 1;
+        }
+
+        .todo-checkbox:checked {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .todo-checkbox-wrapper .fa-check {
+            position: absolute;
+            color: white;
+            font-size: 0.8rem;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.2s, transform 0.2s;
+            z-index: 0;
+        }
+
+        .todo-checkbox:checked + .fa-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .todo-item.completed .todo-checkbox {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .todo-item.completed .todo-checkbox + .fa-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .todo-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .todo-content .todo-text {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            word-break: break-word;
+            transition: color 0.3s;
+        }
+
+        .todo-item.completed .todo-content .todo-text {
+            text-decoration: line-through;
+            color: var(--secondary-text);
+        }
+
+        .todo-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+        }
+
+        .todo-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .todo-meta span i {
+            font-size: 0.8rem;
+            color: var(--secondary-text);
+        }
+        
+        .todo-delete-btn {
+            background: none;
+            border: none;
+            color: var(--secondary-text);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s, transform 0.2s;
+            flex-shrink: 0;
+        }
+
+        .todo-delete-btn:hover {
+            color: var(--delete-color);
+            transform: scale(1.1);
+        }
+
+        /* --- Empty State --- (Unchanged) */
+        .empty-state {
+            text-align: center;
+            color: var(--secondary-text);
+            font-size: 1rem;
+            padding: 40px 20px;
+            border: 1px dashed var(--input-border);
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        /* Responsive adjustments (Unchanged) */
+        @media (max-width: 480px) {
+            .navbar-title h2 { font-size: 1.2rem; }
+            .navbar-title p { font-size: 0.75rem; }
+            .icon-button { font-size: 1rem; }
+            
+            .welcome-section h1 { font-size: 1.5rem; }
+            .welcome-section p { font-size: 0.85rem; }
+
+            .add-todo-container input { padding: 10px 15px; font-size: 0.9rem; }
+            .add-todo-container button { padding: 10px 15px; font-size: 1rem; }
+            
+            .priority-selector { flex-direction: column; align-items: flex-start; }
+            .priority-buttons { margin-top: 8px; }
+            .priority-buttons button { padding: 6px 10px; margin-left: 0; margin-right: 5px; }
+
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            .stat-card { padding: 12px; }
+            
+            .filter-buttons {
+                justify-content: flex-start;
+            }
+            .filter-button {
+                padding: 8px 15px;
+                font-size: 0.85rem;
+            }
+
+            .todo-item {
+                padding: 12px;
+            }
+            .todo-content .todo-text {
+                font-size: 0.95rem;
+            }
+            .todo-meta {
+                font-size: 0.75rem;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <div class="dashboard-container">
+        
+        <div class="navbar">
+            <div class="navbar-left">
+                <i class="fas fa-check-square"></i>
+                <div class="navbar-title">
+                    <h2>Let's do</h2>
+                    <p>Stay organized</p>
+                </div>
+            </div>
+            <div class="navbar-right">
+                <button id="theme-toggle" class="icon-button" aria-label="Toggle dark/light mode">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button class="icon-button" aria-label="User profile">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="welcome-section">
+            <h1>Welcome to your Todo Dashboard</h1>
+            <p>Stay organized and productive with your personal task manager</p>
+        </div>
+
+        <div class="add-todo-group">
+            <div class="add-todo-container">
+                <input type="text" id="new-todo-input" placeholder="Add a new todo...">
+                <button id="add-todo-button" aria-label="Add new todo">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+            </div>
+            <div class="priority-selector">
+                <label>Set Priority:</label>
+                <div class="priority-buttons" id="priority-buttons">
+                    <button data-priority="High">High</button>
+                    <button data-priority="Medium" class="active">Medium</button>
+                    <button data-priority="Low">Low</button>
+                </div>
+            </div>
+        </div>
+        <div class="stats-cards">
+            <div class="stat-card total">
+                <div class="number" id="total-todos">0</div>
+                <div class="label">Total</div>
+            </div>
+            <div class="stat-card active">
+                <div class="number" id="active-todos">0</div>
+                <div class="label">Active</div>
+            </div>
+            <div class="stat-card completed">
+                <div class="number" id="completed-todos">0</div>
+                <div class="label">Completed</div>
+            </div>
+        </div>
+
+        <div class="filter-search-container">
+            <div class="search-input-container">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Search todos...">
+            </div>
+
+            <div class="filter-buttons">
+                <button class="filter-button active" data-filter="all">
+                    <i class="fas fa-th-list"></i> All
+                </button>
+                <button class="filter-button" data-filter="active">
+                    <i class="fas fa-hourglass-half"></i> Active
+                </button>
+                <button class="filter-button" data-filter="completed">
+                    <i class="fas fa-check-circle"></i> Completed
+                </button>
+            </div>
+        </div>
+
+        <ul class="todo-list" id="todo-list">
+            <div class="empty-state" id="empty-state" style="display: none;">No todos found.</div>
+        </ul>
+    </div>
+
+    <script>
+        // JavaScript Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const newTodoInput = document.getElementById('new-todo-input');
+            const addTodoButton = document.getElementById('add-todo-button');
+            const priorityButtons = document.getElementById('priority-buttons');
+            
+            const totalTodosSpan = document.getElementById('total-todos');
+            const activeTodosSpan = document.getElementById('active-todos');
+            const completedTodosSpan = document.getElementById('completed-todos');
+            const searchInput = document.getElementById('search-input');
+            const filterButtons = document.querySelectorAll('.filter-button');
+            const todoList = document.getElementById('todo-list');
+            const emptyState = document.getElementById('empty-state');
+
+            let todos = JSON.parse(localStorage.getItem('todos')) || [];
+            let currentFilter = 'all';
+            let searchTerm = '';
+            let selectedPriority = 'Medium'; // Default priority
+
+            // Initialize theme, priority, and todos
+            loadTheme();
+            renderTodos();
+            updateStats();
+            
+            // Set initial selected priority from the active button
+            const initialActivePriorityBtn = priorityButtons.querySelector('.active');
+            if(initialActivePriorityBtn) {
+                selectedPriority = initialActivePriorityBtn.dataset.priority;
+            }
+
+            // --- Event Listeners ---
+            themeToggleBtn.addEventListener('click', toggleTheme);
+            addTodoButton.addEventListener('click', addTodo);
+            newTodoInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    addTodo();
+                }
+            });
+            priorityButtons.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    // Remove active from all and add to the clicked one
+                    priorityButtons.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    selectedPriority = e.target.dataset.priority;
+                }
+            });
+
+            searchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value.toLowerCase();
+                renderTodos();
+            });
+            filterButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    currentFilter = e.currentTarget.dataset.filter;
+                    renderTodos();
+                });
+            });
+            todoList.addEventListener('click', handleTodoActions);
+
+            // --- Functions ---
+
+            function generateUniqueId() {
+                return Date.now() + Math.random().toString(36).substring(2, 9);
+            }
+
+            function addTodo() {
+                const todoText = newTodoInput.value.trim();
+                if (todoText === '') return;
+
+                const newTodo = {
+                    id: generateUniqueId(),
+                    text: todoText,
+                    completed: false,
+                    priority: selectedPriority, // Use selected priority
+                    dueDate: new Date().toLocaleDateString('en-GB') // Simple current date as placeholder
+                };
+
+                todos.push(newTodo);
+                newTodoInput.value = '';
+                
+                // Reset priority selection to default (Medium) after adding task
+                priorityButtons.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+                const defaultBtn = priorityButtons.querySelector('button[data-priority="Medium"]');
+                if(defaultBtn) {
+                    defaultBtn.classList.add('active');
+                    selectedPriority = 'Medium';
+                }
+
+                saveTodos();
+                renderTodos();
+                updateStats();
+            }
+
+            function toggleComplete(id) {
+                const todoIndex = todos.findIndex(todo => todo.id === id);
+                if (todoIndex > -1) {
+                    todos[todoIndex].completed = !todos[todoIndex].completed;
+                    saveTodos();
+                    renderTodos();
+                    updateStats();
+                }
+            }
+
+            function deleteTodo(id) {
+                const todoItemElement = document.querySelector(`.todo-item[data-id="${id}"]`);
+                if (todoItemElement) {
+                    todoItemElement.classList.add('deleting');
+                    setTimeout(() => {
+                        todos = todos.filter(todo => todo.id !== id);
+                        saveTodos();
+                        renderTodos();
+                        updateStats();
+                    }, 300);
+                }
+            }
+
+            function handleTodoActions(e) {
+                const todoItem = e.target.closest('.todo-item');
+                if (!todoItem) return;
+
+                const todoId = todoItem.dataset.id;
+
+                if (e.target.closest('.todo-checkbox-wrapper') || e.target.classList.contains('todo-text')) {
+                    toggleComplete(todoId);
+                } else if (e.target.closest('.todo-delete-btn')) {
+                    deleteTodo(todoId);
+                }
+            }
+
+            function renderTodos() {
+                todoList.innerHTML = '';
+                let filteredTodos = todos;
+
+                // Apply search filter
+                if (searchTerm) {
+                    filteredTodos = filteredTodos.filter(todo =>
+                        todo.text.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                // Apply status filter
+                if (currentFilter === 'active') {
+                    filteredTodos = filteredTodos.filter(todo => !todo.completed);
+                } else if (currentFilter === 'completed') {
+                    filteredTodos = filteredTodos.filter(todo => todo.completed);
+                }
+
+                if (filteredTodos.length === 0) {
+                    emptyState.style.display = 'block';
+                } else {
+                    emptyState.style.display = 'none';
+                    
+                    // Priority Order: High > Medium > Low
+                    const priorityOrder = { 'High': 1, 'Medium': 2, 'Low': 3 };
+
+                    filteredTodos.sort((a, b) => {
+                        // Sort by completion status (Active first)
+                        if (a.completed !== b.completed) {
+                            return a.completed ? 1 : -1;
+                        }
+                        // Then sort by priority (High first)
+                        return priorityOrder[a.priority] - priorityOrder[b.priority];
+                    });
+
+                    filteredTodos.forEach(todo => {
+                        const li = document.createElement('li');
+                        li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                        li.setAttribute('data-id', todo.id);
+                        li.setAttribute('data-priority', todo.priority);
+
+                        li.innerHTML = `
+                            <div class="todo-checkbox-wrapper">
+                                <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} aria-label="Mark task as complete">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="todo-content">
+                                <span class="todo-text">${todo.text}</span>
+                                <div class="todo-meta">
+                                    <span class="priority"><i class="fas fa-flag"></i> ${todo.priority}</span>
+                                    <span class="due-date"><i class="fas fa-clock"></i> ${todo.dueDate}</span>
+                                </div>
+                            </div>
+                            <button class="todo-delete-btn" aria-label="Delete task">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        `;
+                        todoList.appendChild(li);
+                    });
+                }
+            }
+
+            function updateStats() {
+                totalTodosSpan.textContent = todos.length;
+                activeTodosSpan.textContent = todos.filter(todo => !todo.completed).length;
+                completedTodosSpan.textContent = todos.filter(todo => todo.completed).length;
+            }
+
+            function saveTodos() {
+                localStorage.setItem('todos', JSON.stringify(todos));
+            }
+
+            // --- Theme Toggling (Unchanged) ---
+            function toggleTheme() {
+                document.body.classList.toggle('light-mode');
+                const isLightMode = document.body.classList.contains('light-mode');
+                localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+                updateThemeToggleIcon(isLightMode);
+            }
+
+            function loadTheme() {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-mode');
+                    updateThemeToggleIcon(true);
+                } else {
+                    document.body.classList.remove('light-mode');
+                    updateThemeToggleIcon(false);
+                }
+            }
+
+            function updateThemeToggleIcon(isLightMode) {
+                const icon = themeToggleBtn.querySelector('i');
+                if (isLightMode) {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                    themeToggleBtn.setAttribute('aria-label', 'Toggle dark mode');
+                } else {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                    themeToggleBtn.setAttribute('aria-label', 'Toggle light mode');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
